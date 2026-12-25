@@ -1,0 +1,18 @@
+doimus-goe is an independent implementation for the Doimus native plugin API of
+the go-eCharger local HTTP API v2. The implementation was written against the
+vendor's API documentation (endpoints, query keys and enums, which are facts
+about the device).
+
+Protocol references:
+- Home Assistant go-e APIv2 integration (Apache-2.0) — https://github.com/marq24/ha-goecharger-api2
+  Copyright (c) marq24 contributors
+  Referred to the Home Assistant APIv2 integration for the go-e API keys, transport options and charge-control semantics; independent reimplementation for the Doimus plugin API. No upstream code included.
+- homeassistant-goecharger-mqtt (Apache-2.0) — https://github.com/syssi/homeassistant-goecharger-mqtt
+  Copyright (c) syssi contributors
+  Referred to the MQTT integration for the go-e API key catalogue and state field meanings; independent reimplementation for the Doimus plugin API. No upstream code included.
+
+Vendor protocol documentation: https://github.com/goecharger/go-eCharger-API-v2
+
+The Doimus plugin API replaces Home Assistant's config flow and coordinators;
+polling, state mapping and the UI descriptor were written for Node.js and the
+Doimus hub.

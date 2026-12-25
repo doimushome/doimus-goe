@@ -1,0 +1,35 @@
+{
+  "name": "doimus-goe",
+  "version": "0.1.0",
+  "description": "Doimus plugin for go-eCharger EV chargers over the local HTTP API v2",
+  "license": "MIT",
+  "author": "Matteo Crippa",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-goe.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-goe/issues",
+  "homepage": "https://github.com/doimushome/doimus-goe#readme",
+  "keywords": [
+    "doimus",
+    "plugin",
+    "go-e",
+    "goecharger",
+    "wattpilot",
+    "ev",
+    "charger",
+    "wallbox"
+  ],
+  "doimus": {
+    "type": "native",
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {}
+}
