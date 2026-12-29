@@ -8,8 +8,8 @@
 // With ~30 plugin processes on a hub, that is the difference between a
 // comfortable and a tight memory budget, so these plugins use this instead.
 //
-// Supported subset: method, headers, string/URLSearchParams body, signal
-// (AbortSignal, for timeouts). A response exposes ok, status, text() and json().
+// Supported subset: headers, signal (AbortSignal, for timeouts).
+// A response exposes ok, status, text() and json().
 
 const http = require("node:http");
 const https = require("node:https");
@@ -22,7 +22,7 @@ function abortError() {
   return err;
 }
 
-function collect(res, maxBytes) {
+function collect(res) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
@@ -34,7 +34,7 @@ function collect(res, maxBytes) {
     };
     res.on("data", (chunk) => {
       size += chunk.length;
-      if (size > maxBytes) {
+      if (size > MAX_RESPONSE_BYTES) {
         res.destroy();
         fail(new Error("response too large"));
         return;
@@ -53,7 +53,7 @@ function collect(res, maxBytes) {
 function toResponse(res) {
   let bodyPromise = null;
   const text = () => {
-    if (!bodyPromise) bodyPromise = collect(res, MAX_RESPONSE_BYTES).then((buf) => buf.toString("utf8"));
+    if (!bodyPromise) bodyPromise = collect(res).then((buf) => buf.toString("utf8"));
     return bodyPromise;
   };
   return {
@@ -69,21 +69,7 @@ function httpFetch(url, init = {}) {
     const target = new URL(url);
     const mod = target.protocol === "https:" ? https : http;
 
-    const headers = {};
-    for (const [key, value] of Object.entries(init.headers || {})) {
-      if (value !== undefined && value !== null) headers[key] = value;
-    }
-
-    let body = init.body;
-    if (body !== undefined && body !== null && typeof body !== "string" && !Buffer.isBuffer(body)) {
-      body = body.toString();
-    }
-    const hasLength = Object.keys(headers).some((k) => k.toLowerCase() === "content-length");
-    if (body !== undefined && body !== null && !hasLength) {
-      headers["Content-Length"] = Buffer.byteLength(body);
-    }
-
-    const req = mod.request(target, { method: init.method || "GET", headers }, (res) => {
+    const req = mod.request(target, { headers: init.headers || {} }, (res) => {
       resolve(toResponse(res));
     });
 
@@ -99,7 +85,6 @@ function httpFetch(url, init = {}) {
       req.on("close", () => init.signal.removeEventListener("abort", onAbort));
     }
 
-    if (body !== undefined && body !== null) req.write(body);
     req.end();
   });
 }

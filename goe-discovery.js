@@ -41,11 +41,11 @@ function orderedSubnets() {
   return [...new Set([...non172, ...FALLBACK_SUBNETS, ...from172])];
 }
 
-async function probeGoe(ip, timeoutMs = PROBE_TIMEOUT_MS) {
+async function probeGoe(ip) {
   try {
     const res = await httpFetch(`http://${ip}/api/status?filter=sse,fwv,car`, {
       headers: { Connection: "close" },
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -61,14 +61,14 @@ async function probeGoe(ip, timeoutMs = PROBE_TIMEOUT_MS) {
 }
 
 // Sweep one /24 at a time until a charger answers or the action budget runs out.
-async function discoverGoe(budgetMs, batchSize = BATCH_SIZE) {
+async function discoverGoe(budgetMs) {
   const deadline = Date.now() + budgetMs;
   for (const prefix of orderedSubnets()) {
     if (Date.now() >= deadline) break;
     const found = [];
-    for (let start = 1; start <= 254 && Date.now() < deadline; start += batchSize) {
+    for (let start = 1; start <= 254 && Date.now() < deadline; start += BATCH_SIZE) {
       const batch = [];
-      for (let i = start; i < Math.min(start + batchSize, 255); i++) {
+      for (let i = start; i < Math.min(start + BATCH_SIZE, 255); i++) {
         batch.push(`${prefix}.${i}`);
       }
       const results = await Promise.all(batch.map((ip) => probeGoe(ip)));

@@ -120,17 +120,20 @@ class GoeApi {
     return next;
   }
 
+  async _request(url) {
+    let res;
+    try {
+      res = await this._fetch(url, { signal: AbortSignal.timeout(this._timeout) });
+    } catch (err) {
+      throw new Error(`go-e request failed: ${err.message || err}`);
+    }
+    if (!res.ok) throw new Error(`The charger returned HTTP ${res.status}`);
+    return res;
+  }
+
   async getStatus() {
     return this._serial(async () => {
-      let res;
-      try {
-        res = await this._fetch(`${this.baseUrl}/api/status?filter=${STATUS_FILTER}`, {
-          signal: AbortSignal.timeout(this._timeout),
-        });
-      } catch (err) {
-        throw new Error(`go-e request failed: ${err.message || err}`);
-      }
-      if (!res.ok) throw new Error(`The charger returned HTTP ${res.status}`);
+      const res = await this._request(`${this.baseUrl}/api/status?filter=${STATUS_FILTER}`);
       let data;
       try {
         data = await res.json();
@@ -149,17 +152,10 @@ class GoeApi {
   async _write(key, value) {
     return this._serial(async () => {
       const query = new URLSearchParams([[key, JSON.stringify(value)]]);
-      const url = `${this.baseUrl}/api/set?${query.toString()}`;
-      let res;
-      try {
-        res = await this._fetch(url, { signal: AbortSignal.timeout(this._timeout) });
-      } catch (err) {
-        throw new Error(`go-e request failed: ${err.message || err}`);
-      }
-      if (!res.ok) throw new Error(`The charger returned HTTP ${res.status}`);
+      const res = await this._request(`${this.baseUrl}/api/set?${query.toString()}`);
       let body;
       try {
-        body = JSON.parse(await res.text());
+        body = await res.json();
       } catch (_) {
         throw new Error("The charger returned an unexpected response to a command");
       }
